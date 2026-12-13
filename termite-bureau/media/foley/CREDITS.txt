@@ -1,0 +1,22 @@
+Termite Bureau — paper foley
+
+These are excerpts of recordings of real paper. Each original recording is
+dedicated to the public domain under CC0 1.0 Universal:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+tear.wav and paper-surface.wav — “TearingPaper12”, falcospizaetus
+https://freesound.org/people/falcospizaetus/sounds/489969/
+The recordist describes this as “Tearing paper apart, softly.”
+
+scrape.wav — “09 - Rozar papel.wav”, MichaelGillighan
+https://freesound.org/people/MichaelGillighan/sounds/429209/
+The recordist describes this as “Sound of paper being rubbed.”
+
+slide.wav — “55_Coger_Foto.wav (Sliding Paper)”, Atrius1
+https://freesound.org/people/Atrius1/sounds/470189/
+Paper sliding on a wooden surface.
+
+The site distributes edited mono excerpts with handling rumble reduced,
+short edge fades, and gain adjustment. The sustained paper surface is
+a continuous excerpt from the light tearing take with a crossfaded boundary. Their playback is synchronized with
+on-screen events. These are paper foley recordings, not recordings of termites.
