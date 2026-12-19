@@ -79,7 +79,7 @@ export class Scene{
   const along=corner?(.035+this.rng()*.055):(.16+this.rng()*.68);
   const f=corner&&(edge===1||edge===2)?1-along:along;
   const pos=this.entryPosition(edge,f,pad),angle=Math.atan2(this.ph*.5-pos.y,this.pw*.5-pos.x);
-  const a={...pos,entryFraction:f,entryPad:pad,edge,angle,pos:i,scale:.83+this.rng()*.25,speed:18+this.rng()*14,
+  const a={...pos,entryFraction:f,entryPad:pad,edge,angle,pos:i,scale:(.83+this.rng()*.25)*.88,speed:18+this.rng()*14,
    phase:this.rng()*TAU,gait:this.rng()*TAU,probe:this.rng()*TAU,mode:'dormant',visible:false,
    route:[],trail:[],tracing:false,misses:0,carryAt:2+(i*7)%9,meals:0,bouts:0,surface:0,velocity:0,turnSpeed:0,avoid:0,blocked:0,pause:0,
    walking:0,feelLeft:0,feelRight:0,groom:0,groomTime:0,
@@ -303,7 +303,7 @@ export class Scene{
   onSound?.(type,this.project(x,y),a.pos);
   const colour=this.paper.original[site.index],green=(colour>>>8)&255;
   a.ink=green<185?'rgb('+(colour&255)+' '+green+' '+((colour>>>16)&255)+')':null;
-  if(type==='tear'||(tug&&this.rng()<.14))this.scraps.shed(x,y,a.angle,a.ink);
+  if(type==='tear'||(tug&&this.scraps.rng()<.2))this.scraps.shed(x,y,a.angle,a.ink,false,a.sweep);
   if(loose.length){
    const fragments=loose.map(part=>this.scraps.detach(part,a));
    const peeled=fragments.find(f=>f.piece.area>12);
@@ -416,20 +416,21 @@ export class Scene{
    }
    if(!a.steered&&a.turnSpeed)turn(a,a.angle,dt);
    const distance=Math.hypot(a.x-a.prevX,a.y-a.prevY),rotation=a.angle-a.prevAngle;
-   const effort=distance+Math.abs(rotation)*2.1;
+   // The legs travel a shorter distance per gait cycle on smaller workers.
+   const effort=distance/a.scale+Math.abs(rotation)*2.1;
    a.gait+=effort*.86;
    const walking=clamp(effort/(dt*11),0,1);
    a.walking+=(walking-a.walking)*(1-Math.exp(-dt*25));
    const fx=Math.cos(a.angle),fy=Math.sin(a.angle);
-   const tipX=a.x+10*fx,tipY=a.y+10*fy;
-   let left=this.paper.onPaper(tipX+fy*3,tipY-fx*3);
-   let right=this.paper.onPaper(tipX-fy*3,tipY+fx*3);
+   const tipX=a.x+10*fx*a.scale,tipY=a.y+10*fy*a.scale,span=3*a.scale;
+   let left=this.paper.onPaper(tipX+fy*span,tipY-fx*span);
+   let right=this.paper.onPaper(tipX-fy*span,tipY+fx*span);
    if(!left||!right)for(const b of this.insects){
     if(a===b||!b.visible)continue;
     const x=b.x-tipX,y=b.y-tipY;
     if(x*x+y*y>64)continue;
-    if((x-fy*3)**2+(y+fx*3)**2<19)left=true;
-    if((x+fy*3)**2+(y-fx*3)**2<19)right=true
+    if((x-fy*span)**2+(y+fx*span)**2<19*b.scale*b.scale)left=true;
+    if((x+fy*span)**2+(y-fx*span)**2<19*b.scale*b.scale)right=true
    }
    a.feelLeft+=(Number(left)-a.feelLeft)*(1-Math.exp(-dt*12));
    a.feelRight+=(Number(right)-a.feelRight)*(1-Math.exp(-dt*12));
@@ -518,7 +519,7 @@ export class Scene{
    const x=blend(a.prevX,a.x,fraction),y=blend(a.prevY,a.y,fraction);
    const angle=blend(a.prevAngle,a.angle,fraction),h=blend(a.prevSurface,a.surface,fraction);
    const recoil=blend(a.prevRecoil,a.recoil,fraction),twist=blend(a.prevTwist,a.twist,fraction);
-   c.save();c.translate(x+.65,y+.85+h*.28);c.rotate(angle);c.scale(a.scale,a.scale);
+   c.save();c.translate(x+.65*a.scale,y+.85*a.scale+h*.28);c.rotate(angle);c.scale(a.scale,a.scale);
    c.drawImage(shadow(),-11,-4.5,22,9);c.restore();
    c.save();c.translate(x,y-h*.40);c.rotate(angle+twist);c.translate(-recoil,0);c.scale(a.scale,a.scale);
    drawWorker(c,blend(a.prevStride,a.stride,fraction),blend(a.prevBend,a.bend,fraction),

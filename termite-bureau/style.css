@@ -74,7 +74,11 @@ figcaption{justify-content:space-between;gap:12px;padding:8px 14px;background:#f
 .colony-control{flex:none;border:1px solid var(--rule);border-radius:22px}
 .colony-control button{width:32px;min-height:38px;color:var(--moss);font:20px/1 Georgia,serif;border-radius:50%}.colony-control button:hover:enabled{background:#ebeadd}
 .worker-count{font-size:14px;white-space:nowrap}.worker-count output{font-variant-numeric:tabular-nums}
-.lower{min-width:0;gap:8px;color:var(--secondary)}.lower>div{gap:9px}.lower>div:last-child{flex:none}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);min-width:0;gap:8px;color:var(--secondary)}
+.lower>div{gap:9px}.lower>div:last-child{justify-self:end}
+.credit{white-space:nowrap;font-size:13px}
+.credit a{font-weight:600;text-decoration-color:var(--rule);text-underline-offset:3px}
+.credit a:hover,.credit a:focus-visible{color:var(--ink);text-decoration-color:currentColor}
 .lower .paper-info{min-width:0;font-size:13px}.paper-info #paperStatus{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lower button i{width:16px;height:16px}#pages{flex:none;gap:2px}#pages button{font:22px Georgia;min-width:30px;justify-content:center;padding:0}#pageNumber{white-space:nowrap;font-size:13px}
 
@@ -141,6 +145,17 @@ textarea,input{width:100%;padding:12px;background:#fffdf4;border:1px solid #c9c0
   figcaption{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:5px 8px}
   .commentary p{font-size:14px}.controls .primary{flex:1;min-height:32px;padding:5px}
   .speed{height:32px}.colony-control button{min-height:30px}.corner,.loupe{top:6px}
+}
+@media(max-width:520px),(orientation:landscape) and (max-height:520px) and (max-width:740px){
+  .lower{grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+  .credit{font-size:12px}
+  .lower #export span span,.lower:has(#pages:not([hidden])) #paperStatus{display:none}
+  .lower #export{gap:4px;padding-inline:3px}
+  #pages button{min-width:21px}
+}
+@media(max-width:365px){
+  .lower #export i{display:none}
+  #pageNumber{font-size:11px}
 }
 @media(orientation:landscape) and (max-height:350px){
   .intro p{display:none}

@@ -51,18 +51,33 @@ export function sliver(c,x,y,angle,length,width,ink){
  c.fillStyle=ink||'#ecdeb9';c.fill();c.restore()
 }
 
+// A torn flake has a pale fibrous back and a small folded, sometimes inked, face.
+const flakeOutline=new Path2D('M-.57 .18 L-.23 -.37 .09 -.29 .36 -.48 .53 .12 .12 .5 Z');
+const foldedTip=new Path2D('M-.57 .18 L.1 -.04 .53 .12 .12 .5 Z');
+function drawShaving(c,d){
+ if(!d.flake){sliver(c,d.x,d.y-d.z,d.rot,d.length,d.width,d.ink);return}
+ c.save();c.translate(d.x+.28+d.z*.36,d.y+.38+d.z*.36);
+ c.rotate(d.rot);c.scale(d.length,d.width);
+ c.fillStyle='#29160670';c.fill(flakeOutline);c.restore();
+ c.save();c.translate(d.x,d.y-d.z);c.rotate(d.rot);c.scale(d.length,d.width);
+ c.fillStyle='#f6eacf';c.fill(flakeOutline);
+ c.fillStyle=d.ink||'#c8ad83';c.fill(foldedTip);c.restore()
+}
+
 export class Scraps {
  constructor(rng){
   this.rng=rng;this.flying=[];this.resting=[];this.fragments=[];
  }
- shed(x,y,angle,ink,carried=false){
+ shed(x,y,angle,ink,carried=false,side=1){
   const random=this.rng;
-  const size=.52+random()**2*1.24;
-  const direction=angle+Math.PI+(random()-.5)*2.5;
-  const impulse=(carried?3:10+random()*11)/Math.sqrt(size);
+  const size=carried?.52+random()**2*1.24:1.24+random()**2*1.16;
+  // Pull loose fibres off to the side of the jaw, clear of the next bite.
+  const direction=angle+Math.PI+(carried?(random()-.5)*2.5:side*(.68+random()*.64));
+  const impulse=(carried?3:17+random()*13)/Math.sqrt(size);
   this.flying.push({x,y,z:carried?.4:.65,vz:carried?1:random()*5+2,vx:Math.cos(direction)*impulse,
    vy:Math.sin(direction)*impulse,rot:direction,spin:(random()-.5)*8,ink,
-   length:size,width:.2+size*(.1+.16*random()),age:0,carried})
+   length:size,width:carried?.2+size*(.1+.16*random()):size*(.44+random()*.24),
+   age:0,carried,flake:!carried,lifetime:carried?Infinity:12+size*4})
  }
  detach(piece,a){
   const random=this.rng;
@@ -121,24 +136,24 @@ export class Scraps {
    d.rot+=d.spin*dt;d.vx*=1-2*dt;d.vy*=1-2*dt;
    if(d.z>0)continue;
    this.flying.splice(i,1);
-   d.age=0;d.z=0;
+   d.z=0;
    this.resting.push(d);
    // The oldest shavings disperse as the workers brush the desk.
    if(this.resting.length>175){
     const oldest=this.resting.find(v=>v.carried);
-    if(oldest){oldest.carried=false;oldest.age=5+oldest.length*2}
+    if(oldest){oldest.carried=false;oldest.lifetime=oldest.age+5;oldest.kicks=2}
    }
   }
   for(let i=this.resting.length-1;i>=0;i--){
    const d=this.resting[i];d.age+=dt;
    // Loose fluff is collected or brushed aside. A handful of heavier
    // transported shavings remain in small groups after the last bite.
-   if(!d.carried&&d.age>10+d.length*2){this.resting.splice(i,1);continue}
-   if(d.age<.35||d.kicks>=2)continue;
+   if(d.age>=d.lifetime){this.resting.splice(i,1);continue}
+   if(d.age<.35||d.kicks>=2||d.lifetime-d.age<5)continue;
    for(const worker of workers){
     if(!worker.visible||worker.walking<.55)continue;
     const x=d.x-worker.x,y=d.y-worker.y;
-    if(x*x+y*y>22)continue;
+    if(x*x+y*y>22*worker.scale*worker.scale)continue;
     const speed=10/d.length;
     d.vx=x*speed;d.vy=y*speed;d.vz=1;d.z=.12;d.spin=speed*.6;d.kicks=(d.kicks||0)+1;
     this.resting.splice(i,1);this.flying.push(d);break
@@ -158,10 +173,10 @@ export class Scraps {
   }
   c.save();
   for(const d of this.resting){
-   c.globalAlpha=d.carried?.94:Math.min(.93,Math.max(0,(10+d.length*2-d.age)/5));
-   sliver(c,d.x,d.y,d.rot,d.length,d.width,d.ink)
+   c.globalAlpha=Math.min(.94,(d.lifetime-d.age)/5);
+   drawShaving(c,d)
   }
   c.restore();
-  for(const d of this.flying)sliver(c,d.x,d.y-d.z,d.rot,d.length,d.width,d.ink)
+  for(const d of this.flying)drawShaving(c,d)
  }
 }
